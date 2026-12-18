@@ -368,8 +368,15 @@ export default function App() {
               people={people}
               peopleMap={peopleMap}
               today={today}
+              activeView={activeView}
+              selectedStatus={selectedStatus}
+              searchQuery={searchQuery}
+              doneCollapsed={!!collapsedGroups.done}
               capRows={capRows}
               rowLimit={OVERLOAD_ROW_LIMIT}
+              onToggleDone={() =>
+                setCollapsedGroups((prev) => ({ ...prev, done: !prev.done }))
+              }
               onOpenJob={setSelectedJobId}
             />
           ) : (
