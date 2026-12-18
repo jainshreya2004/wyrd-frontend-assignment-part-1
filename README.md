@@ -1,58 +1,84 @@
-# Frontend assignment: "What do I do first?"
+# All work — Redesign (Part 1)
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+This is my redesign of the **All work** screen from the starter repo, built with **React + Vite** and **lucide-react** icons.
 
-![The starting screen](docs/starting-screen.png)
+In the starter screen, all 50 jobs sat in one flat table with the same visual weight, so late and blocked jobs blended in with the rest. This version puts urgent work, waiting reviews, and team load right at the top.
 
-All names, clients and brands in this repo are made up.
+## The 3 questions someone asks at 10 am
 
-## Your task
+1. **What is late or blocked right now?**
+   Answered immediately by the **Overdue** (`10`) and **Blocked** (`4`) summary cards (with share of active work) and the first two groups in the list. Overdue rows are sorted oldest due date first with a red left edge and labels like `4d late`.
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+2. **What is due today or waiting on a client?**
+   Answered by the **Due today** (`5`) and **Waiting on client** (`8`) cards right next to them. Every card is also a clickable filter, and the subtext calls out how many are already late or high priority. The **All 50 jobs** stacked bar underneath shows the full split at a glance.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+3. **Who owns each job, and who has too much on their plate?**
+   Instead of showing only initials (`SD`, `MK`, `RM`), I loaded the team data from `people-and-clients.json` and added a **Team load** strip with each person's name, role, active job count, late badge, and a small load bar. Sana (`12` active, `2 late`) and Mihir (`11` active, `4 late`) stand out right away, and clicking any card filters to their jobs.
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+## What I removed, grouped, and moved (and why)
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+### Removed
+- **Dead sidebar links** (`Shoots`, `Post`, `Deliveries`, `Admin`, `Hiring`): they did not go anywhere or filter this screen. I replaced them with real views (`All work`, `Needs attention`, `Overdue`, `Blocked`, `Due today`, `Client review`, `Completed`) and turned the client list into working filters with overdue badges.
+- **Tiny starter typography**: the original page used `13px` body text and `10px` uppercase labels. I switched to **Plus Jakarta Sans** at larger, clearer sizes (`15px` body, `15px` job titles, `34px` page heading, `36px` KPI numbers) and **JetBrains Mono** for job IDs only.
 
-**Time:** about 5 hours in total. Take up to 5 days.
+### Grouped
+- **Grouped jobs by urgency** in the default **List** view:
+  1. `Overdue` (10)
+  2. `Blocked` (3 upcoming — the 1 blocked job that is also overdue sits at the top of `Overdue` so it is not duplicated, while the top `Blocked` card still counts all 4)
+  3. `Due today` (5)
+  4. `Next 7 days` (12)
+  5. `Later` (11)
+  6. `Done` (9 — collapsed by default so finished tasks do not bury active work, still one click away)
+- **Merged 5 narrow columns** (`ID`, `Title`, `Client`, `Brand`, `Type`) into one clean **Job** column: title on top, `ID · Client / Brand · Type` right below. Nothing is dropped and rows are much faster to scan.
 
-**AI tools are allowed.** Add a short note on how you used them.
+### Moved
+- **Full owner details and related brand jobs** into a right-side slide-over drawer when you click a row. It also lets you copy the job ID, jump to that client or owner, or update the job's status live in-session (with a **Reset changes** button in the header to go back to the original JSON).
+- **Layout switch (`List` / `Board`), dataset switch (`Normal` / `Empty` / `5× Load`), and theme toggle** into the top bar so they stay easy to reach on both laptop and phone.
 
-## Run it
+## Views & data states
 
-No install needed. From this folder:
+- **List view:** urgency-grouped rows (default) or a flat list when sorted by due date, priority, or client.
+- **Board view:** five columns (`Overdue`, `Blocked`, `Due today`, `Client review`, `Upcoming`) for quick visual triage.
+- **Normal (50):** reads the real `data/work-items.json` and `data/people-and-clients.json` files directly.
+- **Empty (0):** shows a clean empty state with a button to reload the normal dataset (separate from the "No jobs match your filters" state when a search returns nothing).
+- **5× Load (250):** generates 250 unique jobs (`WRD-101` to `WRD-350`) from the real 50 items by shifting due dates and rotating owners. Shows a high-load banner, collapses `Later` and `Done`, and caps open groups at 12 rows with a `Show more` button.
+
+The original JSON files in `data/` are untouched and imported directly by the app.
+
+## Features
+
+- Live search (`/` shortcut to focus) across ID, title, client, brand, type, status, priority, and owner name.
+- Synced client filter (sidebar and dropdown), status filter, priority filter, removable filter chips, and sort options.
+- Light and dark themes using CSS variables, following system preference first and saved in `localStorage`.
+- Status badges pair icons with colour so status is not conveyed by colour alone.
+- Responsive layout: sidebar becomes a slide-out menu on phones, summary cards collapse to 2×2, team cards adapt cleanly (7 → 4 → 3 → 2 columns), and job rows stack into cards on small screens.
+
+## How to run it
+
+Requires Node.js 18+:
 
 ```bash
-python3 -m http.server 8000
-# or: npx serve .
+npm install
+npm run dev
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+To build for production:
 
-## The data
+```bash
+npm run build
+npm run preview
+```
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+## Project structure
 
-You may add fields if your design needs them; say which and why.
+- `index.html` — entry page, fonts, and early theme script
+- `vite.config.js` — Vite config with relative `base: "./"` for easy hosting anywhere
+- `src/App.jsx` — app state, data loading, filtering, and main layout
+- `src/utils.js` — date math, grouping, sorting, counts, and 5× dataset helper
+- `src/styles.css` — light/dark theme variables, modern layout, animations, and responsive rules
+- `src/components/` — `Sidebar`, `TopBar`, `SummaryCards`, `TeamLoad`, `FilterBar`, `JobList`, `JobBoard`, `JobDrawer`, and `EmptyState`
+- `data/` — untouched starter JSON files
 
-## How to submit
+## Note on AI tools
 
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+I used an AI coding assistant to help build this React + Vite app, shape the modern visual design (KPI bars, status pulse bar, team load cards, and Board view), double-check layout across laptop and phone widths, and clean up the README wording. I kept the components small and plain so everything is easy to follow, and verified the build, counts, filters, empty state, and 5× load state against the real JSON data.
